@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin Lisensi - KADEAL JU POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="toast-wrap" class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[90vw]"></div>
+
+  <div id="auth-gate" class="fixed inset-0 z-40 bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 mx-auto mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h1 class="text-xl font-extrabold text-center text-white">KADEAL JU — Admin Panel</h1>
+      <p id="gate-subtitle" class="text-xs text-slate-400 text-center mt-1 mb-6">Masuk dengan akun Google terdaftar untuk mengelola lisensi</p>
+
+      <div id="step-google" class="space-y-4">
+        <button id="btn-google-login" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm transition active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Masuk dengan Akun Google
+        </button>
+      </div>
+
+      <div id="step-pin" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="signed-email" class="text-slate-300 truncate"></span>
+          </div>
+          <button id="btn-logout-google" class="text-rose-400 hover:text-rose-300 font-semibold ml-2 shrink-0">Keluar</button>
+        </div>
+
+        <div>
+          <label id="pin-form-label" class="block text-xs font-semibold text-slate-300 mb-1.5">PIN Admin 6 Digit</label>
+          <input id="inp-admin-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-center text-lg font-mono tracking-[0.5em] focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div id="pin-confirm-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Konfirmasi PIN Baru 6 Digit</label>
+          <input id="inp-admin-pin-confirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-center text-lg font-mono tracking-[0.5em] focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <button id="btn-submit-pin" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
+          Verifikasi PIN Admin
+        </button>
+      </div>
+
+      <div id="gate-error" class="hidden mt-4 p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs font-semibold text-center"></div>
+    </div>
+  </div>
+
+  <div id="change-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <h3 class="text-base font-bold text-white">Ganti PIN Admin</h3>
+        </div>
+        <button id="btn-close-pin-modal" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">PIN Awal (6 Digit)</label>
+          <input id="inp-old-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">PIN Baru (6 Digit)</label>
+          <input id="inp-new-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Ulangi PIN Baru</label>
+          <input id="inp-new-pin-confirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-500">
+        </div>
+        <button id="btn-save-new-pin" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
+          Simpan PIN Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-app" class="hidden max-w-5xl mx-auto p-4 sm:p-6">
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xl">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Panel Kontrol Lisensi UMKM
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">KADEAL JU — Admin Lisensi</h1>
+        <p class="text-sm text-slate-400 mt-0.5">Kelola kode aktivasi Permanen, Demo 30 Menit, & Langganan (Enkripsi SHA-256)</p>
+      </div>
+      <div class="flex flex-col sm:items-end gap-2">
+        <div class="text-xs text-slate-400 bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <div>
+            <div class="font-semibold text-slate-200">Status Database</div>
+            <div id="db-status" class="text-amber-400 font-bold">Menghubungkan...</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-open-change-pin" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ganti PIN
+          </button>
+          <button id="btn-header-logout" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-xs font-semibold transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Generator Form -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6 shadow-xl">
+      <h2 class="text-lg font-bold text-white mb-4">Buat Kode Aktivasi Baru</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nama Bisnis / Kafe Pembeli</label>
+          <input id="inp-biz" type="text" placeholder="Contoh: Kopi Kenangan Senja" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tipe Lisensi</label>
+          <select id="sel-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+            <option value="permanent">Kode Aktivasi (Permanen / Selamanya)</option>
+            <option value="demo">Kode Aktivasi Demo (30 Menit)</option>
+            <option value="subscription">Kode Aktivasi Langganan</option>
+          </select>
+        </div>
+        <div id="duration-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Durasi Langganan</label>
+          <select id="sel-duration" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+            <option value="30">30 Hari (1 Bulan)</option>
+            <option value="90">90 Hari (3 Bulan)</option>
+            <option value="180">180 Hari (6 Bulan)</option>
+            <option value="360">360 Hari (1 Tahun)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button id="btn-generate" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shadow-lg shadow-emerald-900/40">
+          + Buat & Simpan Kode (SHA-256)
+        </button>
+        <span class="text-xs text-slate-400">Kode asli hanya ditampilkan sekali saat dibuat; database hanya menyimpan hash SHA-256.</span>
+      </div>
+
+      <!-- Result Box -->
+      <div id="generated-result" class="hidden mt-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40">
+        <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">Kode Berhasil Dibuat (Segera Salin & Kirim ke Pembeli)</div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-2">
+          <code id="gen-code-text" class="flex-1 text-lg sm:text-xl font-extrabold tracking-widest text-white bg-slate-950 px-4 py-2.5 rounded-xl border border-emerald-500/30 text-center"></code>
+          <button id="btn-copy-code" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm whitespace-nowrap">Salin Kode</button>
+        </div>
+        <div id="gen-hash-preview" class="text-[11px] text-slate-400 font-mono mt-2 break-all"></div>
+      </div>
+    </section>
+
+    <!-- Licenses Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h2 class="text-lg font-bold text-white">Daftar Lisensi Terdaftar</h2>
+        <div class="flex items-center gap-2">
+          <input id="inp-search" type="search" placeholder="Cari nama bisnis / tipe..." class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+          <span id="total-count" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">0</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <th class="py-3 px-2">Nama Bisnis</th>
+              <th class="py-3 px-2">Tipe</th>
+              <th class="py-3 px-2">Durasi / Berakhir</th>
+              <th class="py-3 px-2">Status</th>
+              <th class="py-3 px-2 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="license-tbody" class="divide-y divide-slate-800/80">
+            <tr>
+              <td colspan="5" class="py-8 text-center text-slate-500">Memuat data lisensi...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = 'kadeal-ju-pos';
+    // Masukkan email Google admin yang diizinkan (huruf kecil semua)
+    const ALLOWED_ADMIN_EMAILS = [
+      "admin@gmail.com"
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDWTPm5_qhCHIRdbaBze5t4_HqektR2CM",
+      authDomain: "admin-kadeal-ju-pos.firebaseapp.com",
+      projectId: "admin-kadeal-ju-pos",
+      storageBucket: "admin-kadeal-ju-pos.firebasestorage.app",
+      messagingSenderId: "253165131943",
+      appId: "1:253165131943:web:ee4a94bc6b2e6e0010a382",
+      measurementId: "G-JFX30CCWWK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    const licensesCol = collection(db, 'artifacts', appId, 'public', 'data', 'licenses');
+
+    let allLicenses = [];
+    let currentUser = null;
+    let isPinConfigured = false;
+    let unsubscribeLicenses = null;
+
+    function showToast(msg, isErr = false) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl text-sm font-semibold shadow-lg border ${isErr ? 'bg-rose-950 border-rose-500/40 text-rose-200' : 'bg-emerald-950 border-emerald-500/40 text-emerald-200'}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(String(text || '').trim().toUpperCase());
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sha256PinWithSalt(pin, salt) {
+      const data = new TextEncoder().encode(`${salt}:${String(pin || '').trim()}`);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function createRandomSalt() {
+      const arr = new Uint8Array(16);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setGateError(msg) {
+      const el = document.getElementById('gate-error');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+      } else {
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function sanitizePinInput(el) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 6);
+    }
+
+    ['inp-admin-pin', 'inp-admin-pin-confirm', 'inp-old-pin', 'inp-new-pin', 'inp-new-pin-confirm'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => sanitizePinInput(el));
+    });
+
+    function generateReadableCode(prefix) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const chunk = (len) => {
+        const arr = new Uint8Array(len);
+        crypto.getRandomValues(arr);
+        return Array.from(arr, (b) => chars[b % chars.length]).join('');
+      };
+      return `${prefix}-${chunk(4)}-${chunk(4)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('license-tbody');
+      const countEl = document.getElementById('total-count');
+      const q = (document.getElementById('inp-search').value || '').trim().toLowerCase();
+
+      const filtered = allLicenses
+        .filter(item => {
+          if (!q) return true;
+          const biz = (item.businessName || '').toLowerCase();
+          const type = typeLabelText(item.type).toLowerCase();
+          return biz.includes(q) || type.includes(q);
+        })
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+      countEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada data lisensi yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const isExpired = item.expiresAt && Date.now() > new Date(item.expiresAt).getTime();
+        const isActive = Boolean(item.active) && !isExpired;
+        const statusBadge = isExpired
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400">Kedaluwarsa</span>'
+          : (isActive
+            ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400">Aktif</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400">Nonaktif</span>');
+
+        const expiryText = item.expiresAt
+          ? `${escapeHtml(item.durationLabel || '-')} · ${new Date(item.expiresAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}`
+          : 'Selamanya';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-2 font-semibold text-white">${escapeHtml(item.businessName || '-')}</td>
+            <td class="py-3 px-2 text-slate-300">${escapeHtml(typeLabelText(item.type))}</td>
+            <td class="py-3 px-2 text-slate-400 text-xs">${expiryText}</td>
+            <td class="py-3 px-2">${statusBadge}</td>
+            <td class="py-3 px-2 text-right whitespace-nowrap">
+              <button data-toggle="${escapeHtml(item.id)}" data-active="${item.active ? '1' : '0'}" class="px-2.5 py-1 rounded-lg text-xs font-semibold mr-1.5 ${item.active ? 'bg-amber-600/20 text-amber-300 hover:bg-amber-600/30' : 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30'} transition">
+                ${item.active ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+              <button data-del="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 transition">
+                Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-toggle]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!currentUser) return;
+          const id = btn.dataset.toggle;
+          const currentlyActive = btn.dataset.active === '1';
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'licenses', id), {
+              active: !currentlyActive
+            });
+            showToast(!currentlyActive ? 'Lisensi diaktifkan kembali' : 'Lisensi dinonaktifkan');
+          } catch (e) {
+            showToast('Gagal memperbarui status lisensi', true);
+          }
+        };
+      });
+
+      tbody.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = async () => {
+          if (!currentUser) return;
+          const id = btn.dataset.del;
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'licenses', id));
+            showToast('Lisensi berhasil dihapus permanen');
+          } catch (e) {
+            showToast('Gagal menghapus lisensi', true);
+          }
+        };
+      });
+    }
+
+    document.getElementById('sel-type').onchange = (e) => {
+      document.getElementById('duration-wrap').classList.toggle('hidden', e.target.value !== 'subscription');
+    };
+
+    document.getElementById('inp-search').oninput = renderTable;
+
+    document.getElementById('btn-copy-code').onclick = () => {
+      const code = document.getElementById('gen-code-text').textContent.trim();
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Kode aktivasi disalin ke clipboard');
+    };
+
+    document.getElementById('btn-generate').onclick = async () => {
+      if (!currentUser) {
+        showToast('Menunggu koneksi autentikasi database...', true);
+        return;
+      }
+      const businessName = document.getElementById('inp-biz').value.trim();
+      const type = document.getElementById('sel-type').value;
+      const durationDays = type === 'subscription' ? Number(document.getElementById('sel-duration').value) : 0;
+
+      if (!businessName) {
+        showToast('Nama bisnis wajib diisi', true);
+        return;
+      }
+
+      const prefix = type === 'permanent' ? 'KJ-PRO' : (type === 'demo' ? 'KJ-DEMO' : `KJ-SUB${durationDays}`);
+      const rawCode = generateReadableCode(prefix);
+      const codeHash = await sha256Hex(rawCode);
+
+      const now = new Date();
+      let expiresAt = null;
+      let durationLabel = 'Selamanya';
+
+      if (type === 'demo') {
+        expiresAt = new Date(now.getTime() + 30 * 60 * 1000).toISOString();
+        durationLabel = '30 Menit';
+      } else if (type === 'subscription') {
+        expiresAt = new Date(now.getTime() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+        durationLabel = `${durationDays} Hari`;
+      }
+
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'licenses', codeHash), {
+          businessName,
+          type,
+          durationDays,
+          durationLabel,
+          active: true,
+          createdAt: now.toISOString(),
+          expiresAt,
+          usedByDevice: ''
+        });
+
+        document.getElementById('gen-code-text').textContent = rawCode;
+        document.getElementById('gen-hash-preview').textContent = `SHA-256 Hash tersimpan: ${codeHash}`;
+        document.getElementById('generated-result').classList.remove('hidden');
+        document.getElementById('inp-biz').value = '';
+        showToast(`Kode ${typeLabelText(type)} berhasil dibuat!`);
+      } catch (e) {
+        showToast('Gagal menyimpan kode ke database', true);
+      }
+    };
+
+    function typeLabelText(t) {
+      return t === 'permanent' ? 'Permanen' : (t === 'demo' ? 'Demo 30 Menit' : 'Langganan');
+    }
+
+    function adminPinDocRef(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'security', 'adminPin');
+    }
+
+    function startLicenseListener() {
+      if (unsubscribeLicenses) unsubscribeLicenses();
+      document.getElementById('db-status').textContent = 'Terhubung (Aktif & Aman)';
+      document.getElementById('db-status').className = 'text-emerald-400 font-bold';
+
+      unsubscribeLicenses = onSnapshot(licensesCol, (snap) => {
+        allLicenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTable();
+      }, (err) => {
+        document.getElementById('db-status').textContent = 'Gagal membaca lisensi';
+        document.getElementById('db-status').className = 'text-rose-400 font-bold';
+        console.error(err);
+      });
+    }
+
+    function unlockDashboard() {
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      startLicenseListener();
+    }
+
+    async function handleSignedInUser(user) {
+      const userEmail = (user.email || '').toLowerCase().trim();
+      if (!ALLOWED_ADMIN_EMAILS.includes(userEmail)) {
+        await signOut(auth);
+        currentUser = null;
+        document.getElementById('step-google').classList.remove('hidden');
+        document.getElementById('step-pin').classList.add('hidden');
+        setGateError(`Akses ditolak. Email "${userEmail || 'tidak dikenal'}" tidak terdaftar sebagai Admin.`);
+        return;
+      }
+
+      currentUser = user;
+      setGateError('');
+      document.getElementById('signed-email').textContent = user.email || user.uid;
+      document.getElementById('step-google').classList.add('hidden');
+      document.getElementById('step-pin').classList.remove('hidden');
+      document.getElementById('inp-admin-pin').value = '';
+      document.getElementById('inp-admin-pin-confirm').value = '';
+
+      try {
+        const snap = await getDoc(adminPinDocRef(user.uid));
+        if (snap.exists() && snap.data().pinHash && snap.data().salt) {
+          isPinConfigured = true;
+          document.getElementById('gate-subtitle').textContent = 'Masukkan PIN Admin 6 digit untuk membuka panel';
+          document.getElementById('pin-form-label').textContent = 'PIN Admin 6 Digit';
+          document.getElementById('pin-confirm-wrap').classList.add('hidden');
+          document.getElementById('btn-submit-pin').textContent = 'Verifikasi PIN Admin';
+        } else {
+          isPinConfigured = false;
+          document.getElementById('gate-subtitle').textContent = 'Buat PIN Admin 6 digit pertama kali untuk mengamankan panel';
+          document.getElementById('pin-form-label').textContent = 'Buat PIN Admin Baru (6 Digit)';
+          document.getElementById('pin-confirm-wrap').classList.remove('hidden');
+          document.getElementById('btn-submit-pin').textContent = 'Simpan & Masuk Panel';
+        }
+      } catch (err) {
+        setGateError('Gagal memeriksa status PIN Admin di Firebase.');
+        console.error(err);
+      }
+    }
+
+    document.getElementById('btn-google-login').onclick = async () => {
+      setGateError('');
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        setGateError('Login Google dibatalkan atau gagal. Pastikan domain sudah diizinkan di Firebase Authentication.');
+        console.error(err);
+      }
+    };
+
+    async function performSignOut() {
+      if (unsubscribeLicenses) {
+        unsubscribeLicenses();
+        unsubscribeLicenses = null;
+      }
+      await signOut(auth);
+      currentUser = null;
+      document.getElementById('admin-app').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('step-google').classList.remove('hidden');
+      document.getElementById('step-pin').classList.add('hidden');
+      document.getElementById('gate-subtitle').textContent = 'Masuk dengan akun Google terdaftar untuk mengelola lisensi';
+      setGateError('');
+    }
+
+    document.getElementById('btn-logout-google').onclick = performSignOut;
+    document.getElementById('btn-header-logout').onclick = performSignOut;
+
+    document.getElementById('btn-submit-pin').onclick = async () => {
+      if (!currentUser) return;
+      setGateError('');
+      const pin = document.getElementById('inp-admin-pin').value.trim();
+      const confirmPin = document.getElementById('inp-admin-pin-confirm').value.trim();
+
+      if (pin.length !== 6) {
+        setGateError('PIN Admin harus tepat 6 digit angka.');
+        return;
+      }
+
+      if (!isPinConfigured) {
+        if (pin !== confirmPin) {
+          setGateError('Konfirmasi PIN Baru tidak cocok.');
+          return;
+        }
+        try {
+          const salt = createRandomSalt();
+          const pinHash = await sha256PinWithSalt(pin, salt);
+          await setDoc(adminPinDocRef(currentUser.uid), {
+            salt,
+            pinHash,
+            updatedAt: new Date().toISOString()
+          });
+          isPinConfigured = true;
+          showToast('PIN Admin 6 digit berhasil dibuat dan diamankan');
+          unlockDashboard();
+        } catch (err) {
+          setGateError('Gagal menyimpan PIN Admin ke Firebase.');
+          console.error(err);
+        }
+      } else {
+        try {
+          const snap = await getDoc(adminPinDocRef(currentUser.uid));
+          if (!snap.exists()) {
+            setGateError('Data PIN tidak ditemukan.');
+            return;
+          }
+          const { salt, pinHash } = snap.data();
+          const inputHash = await sha256PinWithSalt(pin, salt);
+          if (inputHash !== pinHash) {
+            setGateError('PIN Admin salah. Silakan coba lagi.');
+            return;
+          }
+          showToast('Verifikasi PIN berhasil');
+          unlockDashboard();
+        } catch (err) {
+          setGateError('Gagal memverifikasi PIN Admin.');
+          console.error(err);
+        }
+      }
+    };
+
+    document.getElementById('btn-open-change-pin').onclick = () => {
+      document.getElementById('inp-old-pin').value = '';
+      document.getElementById('inp-new-pin').value = '';
+      document.getElementById('inp-new-pin-confirm').value = '';
+      document.getElementById('change-pin-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-close-pin-modal').onclick = () => {
+      document.getElementById('change-pin-modal').classList.add('hidden');
+    };
+
+    document.getElementById('btn-save-new-pin').onclick = async () => {
+      if (!currentUser) return;
+      const oldPin = document.getElementById('inp-old-pin').value.trim();
+      const newPin = document.getElementById('inp-new-pin').value.trim();
+      const newPinConfirm = document.getElementById('inp-new-pin-confirm').value.trim();
+
+      if (oldPin.length !== 6 || newPin.length !== 6) {
+        showToast('PIN Awal dan PIN Baru harus 6 digit angka', true);
+        return;
+      }
+      if (newPin !== newPinConfirm) {
+        showToast('Konfirmasi PIN Baru tidak cocok', true);
+        return;
+      }
+
+      try {
+        const snap = await getDoc(adminPinDocRef(currentUser.uid));
+        if (!snap.exists()) {
+          showToast('Data PIN lama tidak ditemukan', true);
+          return;
+        }
+        const { salt, pinHash } = snap.data();
+        const oldHash = await sha256PinWithSalt(oldPin, salt);
+        if (oldHash !== pinHash) {
+          showToast('PIN Awal salah', true);
+          return;
+        }
+        const newSalt = createRandomSalt();
+        const newHash = await sha256PinWithSalt(newPin, newSalt);
+        await setDoc(adminPinDocRef(currentUser.uid), {
+          salt: newSalt,
+          pinHash: newHash,
+          updatedAt: new Date().toISOString()
+        });
+        document.getElementById('change-pin-modal').classList.add('hidden');
+        showToast('PIN Admin berhasil diperbarui');
+      } catch (err) {
+        showToast('Gagal memperbarui PIN Admin', true);
+        console.error(err);
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        handleSignedInUser(user);
+      } else {
+        currentUser = null;
+        document.getElementById('admin-app').classList.add('hidden');
+        document.getElementById('auth-gate').classList.remove('hidden');
+        document.getElementById('step-google').classList.remove('hidden');
+        document.getElementById('step-pin').classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
