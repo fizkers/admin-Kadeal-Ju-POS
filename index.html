@@ -179,6 +179,7 @@
             <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
               <th class="py-3 px-2">Nama Bisnis</th>
               <th class="py-3 px-2">Tipe</th>
+              <th class="py-3 px-2">Alamat IP / Perangkat</th>
               <th class="py-3 px-2">Durasi / Berakhir</th>
               <th class="py-3 px-2">Status</th>
               <th class="py-3 px-2 text-right">Aksi</th>
@@ -186,7 +187,7 @@
           </thead>
           <tbody id="license-tbody" class="divide-y divide-slate-800/80">
             <tr>
-              <td colspan="5" class="py-8 text-center text-slate-500">Memuat data lisensi...</td>
+              <td colspan="6" class="py-8 text-center text-slate-500">Memuat data lisensi...</td>
             </tr>
           </tbody>
         </table>
@@ -200,10 +201,6 @@
     import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const appId = 'kadeal-ju-pos';
-    // Masukkan email Google admin yang diizinkan (huruf kecil semua)
-    const ALLOWED_ADMIN_EMAILS = [
-      "admin@gmail.com"
-    ];
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDWTPm5_qhCHIRdbaBze5t4_HqektR2CM",
@@ -310,7 +307,7 @@
       countEl.textContent = filtered.length;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada data lisensi yang cocok.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada data lisensi yang cocok.</td></tr>';
         return;
       }
 
@@ -327,10 +324,15 @@
           ? `${escapeHtml(item.durationLabel || '-')} · ${new Date(item.expiresAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}`
           : 'Selamanya';
 
+        const ipDisplay = item.lastIp
+          ? `<div class="font-mono text-xs text-emerald-300">${escapeHtml(item.lastIp)}</div>`
+          : '<span class="text-xs text-slate-500">Belum aktif</span>';
+
         return `
           <tr class="hover:bg-slate-800/40 transition">
             <td class="py-3 px-2 font-semibold text-white">${escapeHtml(item.businessName || '-')}</td>
             <td class="py-3 px-2 text-slate-300">${escapeHtml(typeLabelText(item.type))}</td>
+            <td class="py-3 px-2">${ipDisplay}</td>
             <td class="py-3 px-2 text-slate-400 text-xs">${expiryText}</td>
             <td class="py-3 px-2">${statusBadge}</td>
             <td class="py-3 px-2 text-right whitespace-nowrap">
@@ -431,7 +433,8 @@
           active: true,
           createdAt: now.toISOString(),
           expiresAt,
-          usedByDevice: ''
+          usedByDevice: '',
+          lastIp: ''
         });
 
         document.getElementById('gen-code-text').textContent = rawCode;
@@ -474,16 +477,6 @@
     }
 
     async function handleSignedInUser(user) {
-      const userEmail = (user.email || '').toLowerCase().trim();
-      if (!ALLOWED_ADMIN_EMAILS.includes(userEmail)) {
-        await signOut(auth);
-        currentUser = null;
-        document.getElementById('step-google').classList.remove('hidden');
-        document.getElementById('step-pin').classList.add('hidden');
-        setGateError(`Akses ditolak. Email "${userEmail || 'tidak dikenal'}" tidak terdaftar sebagai Admin.`);
-        return;
-      }
-
       currentUser = user;
       setGateError('');
       document.getElementById('signed-email').textContent = user.email || user.uid;
@@ -508,7 +501,15 @@
           document.getElementById('btn-submit-pin').textContent = 'Simpan & Masuk Panel';
         }
       } catch (err) {
-        setGateError('Gagal memeriksa status PIN Admin di Firebase.');
+        await signOut(auth);
+        currentUser = null;
+        document.getElementById('step-google').classList.remove('hidden');
+        document.getElementById('step-pin').classList.add('hidden');
+        if (err && err.code === 'permission-denied') {
+          setGateError('Akses ditolak oleh server Firebase. Akun Google ini tidak terdaftar sebagai Admin.');
+        } else {
+          setGateError('Gagal memeriksa status PIN Admin di Firebase.');
+        }
         console.error(err);
       }
     }
