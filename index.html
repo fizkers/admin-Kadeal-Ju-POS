@@ -48,7 +48,7 @@
             <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span id="signed-email" class="text-slate-300 truncate"></span>
           </div>
-          <button id="btn-logout-login" class="text-rose-400 hover:text-rose-300 font-semibold ml-2 shrink-0">Keluar</button>
+          <button id="btn-logout-login" type="button" class="text-rose-400 hover:text-rose-300 font-semibold ml-2 shrink-0">Keluar</button>
         </div>
 
         <div>
@@ -61,7 +61,7 @@
           <input id="inp-admin-pin-confirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-center text-lg font-mono tracking-[0.5em] focus:outline-none focus:border-emerald-500">
         </div>
 
-        <button id="btn-submit-pin" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
+        <button id="btn-submit-pin" type="button" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
           Verifikasi PIN Admin
         </button>
       </div>
@@ -77,7 +77,7 @@
           <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <h3 class="text-base font-bold text-white">Ganti PIN Admin</h3>
         </div>
-        <button id="btn-close-pin-modal" class="text-slate-400 hover:text-white p-1">
+        <button id="btn-close-pin-modal" type="button" class="text-slate-400 hover:text-white p-1">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -94,7 +94,7 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1">Ulangi PIN Baru</label>
           <input id="inp-new-pin-confirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-500">
         </div>
-        <button id="btn-save-new-pin" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
+        <button id="btn-save-new-pin" type="button" class="w-full mt-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95">
           Simpan PIN Baru
         </button>
       </div>
@@ -102,37 +102,57 @@
   </div>
 
   <div id="admin-app" class="hidden max-w-5xl mx-auto p-4 sm:p-6">
-    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xl">
-      <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold mb-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Panel Kontrol Lisensi UMKM
+    <div id="project-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm"></div>
+    <aside id="project-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] bg-slate-900 border-r border-slate-800 shadow-2xl transform -translate-x-full transition-transform duration-200 flex flex-col">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold text-white">Pilih Proyek Lisensi</div>
+          <div class="text-[11px] text-slate-400">Path database terpisah otomatis</div>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-white">KADEAL JU — Admin Lisensi</h1>
-        <p class="text-sm text-slate-400 mt-0.5">Kelola kode aktivasi Permanen, Demo 30 Menit, & Langganan (Enkripsi SHA-256)</p>
+        <button id="btn-close-project-drawer" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Tutup menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
-      <div class="flex flex-col sm:items-end gap-2">
-        <div class="text-xs text-slate-400 bg-slate-950/60 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          <div>
-            <div class="font-semibold text-slate-200">Status Database</div>
-            <div id="db-status" class="text-amber-400 font-bold">Menghubungkan...</div>
+      <nav class="p-3 space-y-1.5 flex-1">
+        <button type="button" data-project-id="kadeal-ju-pos" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold transition bg-emerald-600/20 text-emerald-300 border border-emerald-500/30">
+          <span>KADEAL JU POS</span>
+          <span class="text-[10px] font-mono opacity-80">kadeal-ju-pos</span>
+        </button>
+        <button type="button" data-project-id="kasir-seblak" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold transition text-slate-300 hover:bg-slate-800 border border-transparent">
+          <span>KASIR SEBLAK</span>
+          <span class="text-[10px] font-mono opacity-70">kasir-seblak</span>
+        </button>
+      </nav>
+      <div class="p-4 border-t border-slate-800 text-[11px] text-slate-500">
+        Setiap proyek menggunakan collection lisensi tersendiri agar data tidak tercampur.
+      </div>
+    </aside>
+
+    <header class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xl">
+      <div class="flex items-start gap-3">
+        <button id="btn-open-project-drawer" type="button" aria-label="Buka menu proyek" class="mt-0.5 p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 hover:border-emerald-500 hover:text-emerald-400 transition shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="project-badge-text">Panel Kontrol Lisensi • KADEAL JU POS</span>
           </div>
+          <h1 id="project-title-heading" class="text-2xl font-extrabold tracking-tight text-white">KADEAL JU — Admin Lisensi</h1>
+          <p class="text-sm text-slate-400 mt-0.5">Kelola kode aktivasi Permanen, Demo 30 Menit, & Langganan (Enkripsi SHA-256 • 1 Kode = 1 Perangkat)</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-open-change-pin" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Ganti PIN
-          </button>
-          <button id="btn-header-logout" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-xs font-semibold transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            Keluar
-          </button>
-        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btn-open-change-pin" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          Ganti PIN Admin
+        </button>
+        <button id="btn-header-logout" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-xs font-bold text-rose-300 transition">
+          Keluar
+        </button>
       </div>
     </header>
 
-    <!-- Generator Form -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 mb-6 shadow-xl">
       <h2 class="text-lg font-bold text-white mb-4">Buat Kode Aktivasi Baru</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -160,22 +180,20 @@
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-3">
-        <button id="btn-generate" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shadow-lg shadow-emerald-900/40">
+        <button id="btn-generate" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95 shadow-lg shadow-emerald-900/40">
           + Buat & Simpan Kode (SHA-256)
         </button>
         <span class="text-xs text-slate-400">Kode asli hanya ditampilkan sekali saat dibuat; database hanya menyimpan hash SHA-256.</span>
       </div>
 
-      <!-- Result Box -->
       <div id="generated-result" class="hidden mt-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40">
         <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">Kode Berhasil Dibuat (Segera Salin & Kirim ke Pembeli)</div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-2">
           <code id="gen-code-text" class="flex-1 text-lg sm:text-xl font-extrabold tracking-widest text-white bg-slate-950 px-4 py-2.5 rounded-xl border border-emerald-500/30 text-center"></code>
-          <button id="btn-copy-code" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm whitespace-nowrap">Salin Kode</button>
+          <button id="btn-copy-code" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm whitespace-nowrap">Salin Kode</button>
         </div>
         <div id="gen-hash-preview" class="text-[11px] text-slate-400 font-mono mt-2 break-all"></div>
 
-        <!-- Preview & Export Voucher Digital -->
         <div class="mt-4 pt-4 border-t border-emerald-500/20">
           <div class="text-xs font-bold text-slate-200 mb-2.5">Voucher Digital Aktivasi (Ukuran Ringkas & Siap Kirim)</div>
           <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
@@ -196,7 +214,6 @@
       </div>
     </section>
 
-    <!-- Licenses Table -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-bold text-white">Daftar Lisensi Terdaftar</h2>
@@ -219,12 +236,15 @@
               <th class="py-3 px-2 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody id="license-tbody" class="divide-y divide-slate-800/80">
-            <tr>
-              <td colspan="7" class="py-8 text-center text-slate-500">Memuat data lisensi...</td>
-            </tr>
+          <tbody id="license-tbody" class="divide-y divide-slate-800/70">
+            <tr><td colspan="7" class="py-8 text-center text-slate-500">Memuat data lisensi...</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span>Koneksi Firebase: <strong id="db-status" class="text-amber-400">Menunggu autentikasi...</strong></span>
+        <span>KADEAL JU POS • Admin License Control</span>
       </div>
     </section>
   </div>
@@ -232,9 +252,29 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = 'kadeal-ju-pos';
+    // Tetap menggunakan AUTH_APP_ID ('kadeal-ju-pos') untuk dokumen PIN Admin,
+    // sementara collection lisensi mengikuti proyek aktif (kadeal-ju-pos atau kasir-seblak).
+    const AUTH_APP_ID = 'kadeal-ju-pos';
+    let appId = 'kadeal-ju-pos';
+
+    const PROJECTS = {
+      'kadeal-ju-pos': {
+        title: 'KADEAL JU — Admin Lisensi',
+        badge: 'Panel Kontrol Lisensi • KADEAL JU POS',
+        prefix: 'KJ',
+        voucherBrand: 'KADEAL JU POS',
+        voucherSubtitle: 'Aplikasi Kasir Cafe 100% Offline • Voucher Aktivasi Resmi'
+      },
+      'kasir-seblak': {
+        title: 'KASIR SEBLAK — Admin Lisensi',
+        badge: 'Panel Kontrol Lisensi • KASIR SEBLAK',
+        prefix: 'KS',
+        voucherBrand: 'KASIR SEBLAK',
+        voucherSubtitle: 'Aplikasi Kasir Seblak 100% Offline • Voucher Aktivasi Resmi'
+      }
+    };
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDWTPm5_qhCHIRdbaBze5t4_HqektR2CM",
@@ -249,13 +289,14 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const licensesCol = collection(db, 'artifacts', appId, 'public', 'data', 'licenses');
+    const getLicensesCol = () => collection(db, 'artifacts', appId, 'public', 'data', 'licenses');
 
     let allLicenses = [];
     let currentUser = null;
     let isPinConfigured = false;
     let unsubscribeLicenses = null;
     let lastGeneratedVoucher = null;
+
     function showToast(msg, isErr = false) {
       const wrap = document.getElementById('toast-wrap');
       const el = document.createElement('div');
@@ -323,6 +364,10 @@
       }[m]));
     }
 
+    function typeLabelText(t) {
+      return t === 'permanent' ? 'Permanen' : (t === 'demo' ? 'Demo 30 Menit' : 'Langganan');
+    }
+
     function drawVoucherToCanvas(canvas, info) {
       const ctx = canvas.getContext('2d');
       const W = 640;
@@ -342,27 +387,24 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Bingkai luar tipis
       ctx.strokeStyle = palette.accent;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(14, 14, W - 28, H - 28, 18);
       ctx.stroke();
 
-      // Garis aksen kiri
       ctx.fillStyle = palette.accent;
       ctx.fillRect(14, 14, 10, H - 28);
 
-      // Header Brand
+      const projInfo = PROJECTS[appId] || PROJECTS['kadeal-ju-pos'];
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 22px Inter, sans-serif';
-      ctx.fillText('KADEAL JU POS', 44, 58);
+      ctx.fillText(projInfo.voucherBrand, 44, 58);
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 12px Inter, sans-serif';
-      ctx.fillText('Aplikasi Kasir Cafe 100% Offline • Voucher Aktivasi Resmi', 44, 78);
+      ctx.fillText(projInfo.voucherSubtitle, 44, 78);
 
-      // Badge Tipe Paket
       ctx.font = '700 11px Inter, sans-serif';
       const badgeW = ctx.measureText(palette.label).width + 24;
       ctx.fillStyle = palette.badgeBg;
@@ -374,7 +416,6 @@
       ctx.fillText(palette.label, W - 36 - badgeW / 2, 56);
       ctx.textAlign = 'left';
 
-      // Garis pemisah putus-putus
       ctx.strokeStyle = 'rgba(148,163,184,0.3)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 6]);
@@ -384,7 +425,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Nama Bisnis
       ctx.fillStyle = '#94a3b8';
       ctx.font = '600 11px Inter, sans-serif';
       ctx.fillText('DIBERIKAN KEPADA:', 44, 128);
@@ -392,7 +432,6 @@
       ctx.font = '800 20px Inter, sans-serif';
       ctx.fillText((info.businessName || '-').slice(0, 34), 44, 155);
 
-      // Kotak Kode Aktivasi
       ctx.fillStyle = 'rgba(2,6,23,0.85)';
       ctx.strokeStyle = 'rgba(148,163,184,0.35)';
       ctx.lineWidth = 1.5;
@@ -411,7 +450,6 @@
       ctx.fillText(info.rawCode || 'KODE TIDAK TERSEDIA', W / 2, 232);
       ctx.textAlign = 'left';
 
-      // Informasi Bawah
       const expText = info.expiresAt
         ? new Date(info.expiresAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
         : 'Selamanya (Tanpa Batas Waktu)';
@@ -450,15 +488,16 @@
     async function shareVoucher() {
       if (!lastGeneratedVoucher) return;
       const canvas = document.getElementById('voucher-canvas');
-      const shareText = `*VOUCHER AKTIVASI KADEAL JU POS*\nBisnis: ${lastGeneratedVoucher.businessName}\nPaket: ${typeLabelText(lastGeneratedVoucher.type)} (${lastGeneratedVoucher.durationLabel})\nKode Aktivasi: \`${lastGeneratedVoucher.rawCode}\`\n\nMasukkan kode ini saat aktivasi (butuh internet 1x). Setelah aktif, aplikasi berjalan 100% offline.`;
+      const proj = PROJECTS[appId] || PROJECTS['kadeal-ju-pos'];
+      const shareText = `*VOUCHER AKTIVASI ${proj.voucherBrand}*\nBisnis: ${lastGeneratedVoucher.businessName}\nPaket: ${typeLabelText(lastGeneratedVoucher.type)} (${lastGeneratedVoucher.durationLabel})\nKode Aktivasi: \`${lastGeneratedVoucher.rawCode}\`\n\nMasukkan kode ini saat aktivasi (butuh internet 1x). Setelah aktif, aplikasi berjalan 100% offline.`;
 
       if (navigator.share && canvas.toBlob) {
         try {
           const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-          const file = new File([blob], `Voucher-KADEALJU-${lastGeneratedVoucher.type}.png`, { type: 'image/png' });
+          const file = new File([blob], `Voucher-${proj.prefix}-${lastGeneratedVoucher.type}.png`, { type: 'image/png' });
           if (!navigator.canShare || navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: 'Voucher Aktivasi KADEAL JU POS',
+              title: `Voucher Aktivasi ${proj.voucherBrand}`,
               text: shareText,
               files: [file]
             });
@@ -509,13 +548,13 @@
           : 'Selamanya';
 
         const ipDisplay = item.lastIp
-          ? `<div class="font-mono text-xs text-emerald-300">${escapeHtml(item.lastIp)}</div>`
-          : '<span class="text-xs text-slate-500">Belum aktif</span>';
+          ? `<div class="font-mono text-xs text-emerald-300">${escapeHtml(item.lastIp)}</div>${item.boundDeviceId ? `<div class="text-[10px] text-amber-300 mt-0.5">Terkunci: ${escapeHtml(item.boundDeviceId.slice(0, 12))}...</div>` : ''}`
+          : (item.boundDeviceId ? `<div class="text-[10px] text-amber-300">Terkunci: ${escapeHtml(item.boundDeviceId.slice(0, 12))}...</div>` : '<span class="text-xs text-slate-500">Belum aktif</span>');
 
         const codeDisplay = item.activationCode
           ? `<div class="flex items-center gap-1.5">
                <code class="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 font-mono text-xs text-emerald-300">${escapeHtml(item.activationCode)}</code>
-               <button data-copy-row="${escapeHtml(item.activationCode)}" title="Salin kode" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">Salin</button>
+               <button type="button" data-copy-row="${escapeHtml(item.activationCode)}" title="Salin kode" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300">Salin</button>
              </div>`
           : `<span class="text-[11px] font-mono text-slate-500" title="${escapeHtml(item.id)}">Hash: ${escapeHtml((item.id || '').slice(0, 10))}...</span>`;
 
@@ -528,11 +567,11 @@
             <td class="py-3 px-2 text-slate-400 text-xs">${expiryText}</td>
             <td class="py-3 px-2">${statusBadge}</td>
             <td class="py-3 px-2 text-right whitespace-nowrap">
-              ${item.activationCode ? `<button data-voucher="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold mr-1.5 bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 transition">Voucher</button>` : ''}
-              <button data-toggle="${escapeHtml(item.id)}" data-active="${item.active ? '1' : '0'}" class="px-2.5 py-1 rounded-lg text-xs font-semibold mr-1.5 ${item.active ? 'bg-amber-600/20 text-amber-300 hover:bg-amber-600/30' : 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30'} transition">
+              ${item.activationCode ? `<button type="button" data-voucher="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold mr-1.5 bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 transition">Voucher</button>` : ''}
+              <button type="button" data-toggle="${escapeHtml(item.id)}" data-active="${item.active ? '1' : '0'}" class="px-2.5 py-1 rounded-lg text-xs font-semibold mr-1.5 ${item.active ? 'bg-amber-600/20 text-amber-300 hover:bg-amber-600/30' : 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30'} transition">
                 ${item.active ? 'Nonaktifkan' : 'Aktifkan'}
               </button>
-              <button data-del="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 transition">
+              <button type="button" data-del="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 transition">
                 Hapus
               </button>
             </td>
@@ -637,8 +676,8 @@
         showToast('Nama bisnis wajib diisi', true);
         return;
       }
-
-      const prefix = type === 'permanent' ? 'KJ-PRO' : (type === 'demo' ? 'KJ-DEMO' : `KJ-SUB${durationDays}`);
+      const prefixBase = (PROJECTS[appId] || PROJECTS['kadeal-ju-pos']).prefix;
+      const prefix = type === 'permanent' ? `${prefixBase}-PRO` : (type === 'demo' ? `${prefixBase}-DEMO` : `${prefixBase}-SUB${durationDays}`);
       const rawCode = generateReadableCode(prefix);
       const codeHash = await sha256Hex(rawCode);
 
@@ -664,6 +703,7 @@
           active: true,
           createdAt: now.toISOString(),
           expiresAt,
+          boundDeviceId: '',
           usedByDevice: '',
           lastIp: ''
         });
@@ -687,20 +727,57 @@
       }
     };
 
-    function typeLabelText(t) {
-      return t === 'permanent' ? 'Permanen' : (t === 'demo' ? 'Demo 30 Menit' : 'Langganan');
+    function adminPinDocRef(uid) {
+      return doc(db, 'artifacts', AUTH_APP_ID, 'users', uid, 'security', 'adminPin');
     }
 
-    function adminPinDocRef(uid) {
-      return doc(db, 'artifacts', appId, 'users', uid, 'security', 'adminPin');
+    function openProjectDrawer() {
+      document.getElementById('project-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('project-drawer').classList.remove('-translate-x-full');
     }
+
+    function closeProjectDrawer() {
+      document.getElementById('project-drawer-backdrop').classList.add('hidden');
+      document.getElementById('project-drawer').classList.add('-translate-x-full');
+    }
+
+    function switchProject(nextProjectId) {
+      if (!PROJECTS[nextProjectId] || nextProjectId === appId) {
+        closeProjectDrawer();
+        return;
+      }
+      appId = nextProjectId;
+      const proj = PROJECTS[appId];
+      document.getElementById('project-title-heading').textContent = proj.title;
+      document.getElementById('project-badge-text').textContent = proj.badge;
+      document.getElementById('generated-result').classList.add('hidden');
+      lastGeneratedVoucher = null;
+
+      document.querySelectorAll('[data-project-id]').forEach(btn => {
+        const isActive = btn.dataset.projectId === appId;
+        btn.className = isActive
+          ? 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold transition bg-emerald-600/20 text-emerald-300 border border-emerald-500/30'
+          : 'w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left text-sm font-bold transition text-slate-300 hover:bg-slate-800 border border-transparent';
+      });
+
+      closeProjectDrawer();
+      if (currentUser) startLicenseListener();
+      showToast(`Berpindah ke proyek ${proj.voucherBrand}`);
+    }
+
+    document.getElementById('btn-open-project-drawer').onclick = openProjectDrawer;
+    document.getElementById('btn-close-project-drawer').onclick = closeProjectDrawer;
+    document.getElementById('project-drawer-backdrop').onclick = closeProjectDrawer;
+    document.querySelectorAll('[data-project-id]').forEach(btn => {
+      btn.onclick = () => switchProject(btn.dataset.projectId);
+    });
 
     function startLicenseListener() {
       if (unsubscribeLicenses) unsubscribeLicenses();
       document.getElementById('db-status').textContent = 'Terhubung (Aktif & Aman)';
       document.getElementById('db-status').className = 'text-emerald-400 font-bold';
 
-      unsubscribeLicenses = onSnapshot(licensesCol, (snap) => {
+      unsubscribeLicenses = onSnapshot(getLicensesCol(), (snap) => {
         allLicenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderTable();
       }, (err) => {
